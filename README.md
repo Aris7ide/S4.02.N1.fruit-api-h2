@@ -57,3 +57,5 @@ Mockito para testear los servicios de forma aislada (unit test).
 - tambièn he creado el KanBan con las cosas para hacer
 - creada la estructura en carpetas 
 - creado la clase Fruit usando @Entity e @Id/@GeneratedValue
+- Creado el service, el repository y el controller con todos los metodos necesarios
+- 

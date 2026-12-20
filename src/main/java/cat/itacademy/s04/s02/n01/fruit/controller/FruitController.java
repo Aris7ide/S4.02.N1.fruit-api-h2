@@ -1,6 +1,8 @@
 package cat.itacademy.s04.s02.n01.fruit.controller;
 
 import cat.itacademy.s04.s02.n01.fruit.model.Fruit;
+import cat.itacademy.s04.s02.n01.fruit.model.dto.FruitRequest;
+import cat.itacademy.s04.s02.n01.fruit.model.dto.FruitResponse;
 import cat.itacademy.s04.s02.n01.fruit.service.FruitService;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
@@ -18,13 +20,13 @@ class FruitController {
     }
 
     @GetMapping("/fruit")
-    public List<Fruit> getAllFruits() {
+    public List<FruitResponse> getAllFruits() {
         return service.getAll();
     }
 
     @PostMapping("/fruit")
     @ResponseStatus(HttpStatus.CREATED)
-    public Fruit createFruit(@RequestBody Fruit fruit){
+    public FruitResponse createFruit(@RequestBody FruitRequest fruit){
         return service.save(fruit);
     }
 
