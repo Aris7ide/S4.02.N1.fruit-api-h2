@@ -6,6 +6,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Optional;
 
 @RestController
 class FruitController {
@@ -21,9 +22,37 @@ class FruitController {
         return service.getAll();
     }
 
-    @PostMapping
+    @PostMapping("/fruit")
     @ResponseStatus(HttpStatus.CREATED)
     public Fruit createFruit(@RequestBody Fruit fruit){
         return service.save(fruit);
+    }
+
+    @GetMapping("/fruit/{id}")
+    public Optional<Fruit> getFruit(@PathVariable long id){
+        return service.getFruitById(id);
+    }
+
+    @GetMapping("/fruit/search")
+    public List<Fruit> getFruitByName(@RequestParam String name){
+        return service.getFruitByName(name);
+    }
+
+    @PostMapping("/fruit/{id}")
+    @ResponseStatus(HttpStatus.OK)
+    public Fruit updateFruit(@PathVariable long id, @RequestBody Fruit fruit) {
+        return service.update(fruit, id);
+    }
+
+    @DeleteMapping("/fruit/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteFruit(@PathVariable long id) {
+        service.deleteFruit(id);
+    }
+
+    @DeleteMapping("/fruit")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteAllFruits() {
+        service.deleteAll();
     }
 }
