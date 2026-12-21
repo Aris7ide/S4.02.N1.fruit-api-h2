@@ -31,18 +31,18 @@ class FruitController {
     }
 
     @GetMapping("/fruit/{id}")
-    public Optional<Fruit> getFruit(@PathVariable long id){
+    public Optional<FruitResponse> getFruit(@PathVariable long id){
         return service.getFruitById(id);
     }
 
     @GetMapping("/fruit/search")
-    public List<Fruit> getFruitByName(@RequestParam String name){
+    public List<FruitResponse> getFruitByName(@RequestParam String name){
         return service.getFruitByName(name);
     }
 
     @PostMapping("/fruit/{id}")
     @ResponseStatus(HttpStatus.OK)
-    public Fruit updateFruit(@PathVariable long id, @RequestBody Fruit fruit) {
+    public FruitResponse updateFruit(@PathVariable long id, @RequestBody FruitRequest fruit) {
         return service.update(fruit, id);
     }
 
