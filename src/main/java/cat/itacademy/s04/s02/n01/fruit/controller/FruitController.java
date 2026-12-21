@@ -4,6 +4,7 @@ import cat.itacademy.s04.s02.n01.fruit.model.Fruit;
 import cat.itacademy.s04.s02.n01.fruit.model.dto.FruitRequest;
 import cat.itacademy.s04.s02.n01.fruit.model.dto.FruitResponse;
 import cat.itacademy.s04.s02.n01.fruit.service.FruitService;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
@@ -26,7 +27,7 @@ class FruitController {
 
     @PostMapping("/fruit")
     @ResponseStatus(HttpStatus.CREATED)
-    public FruitResponse createFruit(@RequestBody FruitRequest fruit){
+    public FruitResponse createFruit(@Valid @RequestBody FruitRequest fruit){
         return service.save(fruit);
     }
 
@@ -42,7 +43,7 @@ class FruitController {
 
     @PostMapping("/fruit/{id}")
     @ResponseStatus(HttpStatus.OK)
-    public FruitResponse updateFruit(@PathVariable long id, @RequestBody FruitRequest fruit) {
+    public FruitResponse updateFruit(@PathVariable long id,@Valid @RequestBody FruitRequest fruit) {
         return service.update(fruit, id);
     }
 
