@@ -47,6 +47,7 @@ Usando una  IA generativa , deberás crear uno  Dockerfile para el proyecto que 
 
 Etapa de construcción:  compilar la aplicación y generar el archivo  .jar.
 Etapa final:  copiar sólo el  .jar a una imagen ligera para ejecutarlo en producción.
+
 Tendrás que desarrollar el proyecto siguiendo el enfoque  TDD (Test-Driven Development) . Es decir, antes de implementar cada funcionalidad, deberás escribir el test correspondiente que defina su comportamiento esperado. Puedes utilizar:
 
 @SpringBootTest con  MockMvc, o bien librerías como  RestAssured , para probar los endpoints REST.
@@ -58,4 +59,5 @@ Mockito para testear los servicios de forma aislada (unit test).
 - creada la estructura en carpetas 
 - creado la clase Fruit usando @Entity e @Id/@GeneratedValue
 - Creado el service, el repository y el controller con todos los metodos necesarios
+- Refactorizado todo el Service on DTO
 - 
