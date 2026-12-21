@@ -31,7 +31,7 @@ public class FruitService {
     }
 
     public Optional<FruitResponse> getFruitById(long id) {
-        Optional<Fruit> fruits = Optional.ofNullable(fruitRepository.findById(id).orElseThrow(() -> new FruitNotFoundException(id)));
+        Optional<Fruit> fruits = Optional.of(fruitRepository.findById(id).orElseThrow(() -> new FruitNotFoundException(id)));
         return fruits.stream().map(fruitMapper::toResponse).findFirst();
     }
 

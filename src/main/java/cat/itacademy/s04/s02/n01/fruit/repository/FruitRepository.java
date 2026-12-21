@@ -8,5 +8,4 @@ import java.util.Optional;
 
 public interface FruitRepository extends JpaRepository<Fruit, Long> {
     List<Fruit> findByNameIgnoreCase(String name);
-    Optional<Fruit> findById(long id);
 }
