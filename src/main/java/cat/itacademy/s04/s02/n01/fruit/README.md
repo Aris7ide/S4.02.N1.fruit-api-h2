@@ -62,3 +62,7 @@ Mockito para testear los servicios de forma aislada (unit test).
 - Refactorizado todo el Service on DTO
 - Hechos todos los tests de FruitService con @ExtendWith(MockitoExtension.class)
 - Empezados los tests de Controller con @SpringBootTest y @AutoConfigureMockMvc
+
+## Execution MySQL
+- He puesto la dependencia de MySQL y configurado el application.properties
+- ahora con la imagen ya descargada y el docker ya estoy connectado al MySQL
