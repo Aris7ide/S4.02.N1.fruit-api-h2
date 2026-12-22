@@ -32,7 +32,7 @@ class FruitController {
     }
 
     @GetMapping("/fruit/{id}")
-    public Optional<FruitResponse> getFruit(@PathVariable long id){
+    public Optional<FruitResponse> getFruitById(@PathVariable long id){
         return service.getFruitById(id);
     }
 

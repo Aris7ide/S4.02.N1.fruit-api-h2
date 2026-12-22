@@ -60,4 +60,5 @@ Mockito para testear los servicios de forma aislada (unit test).
 - creado la clase Fruit usando @Entity e @Id/@GeneratedValue
 - Creado el service, el repository y el controller con todos los metodos necesarios
 - Refactorizado todo el Service on DTO
-- 
+- Hechos todos los tests de FruitService con @ExtendWith(MockitoExtension.class)
+- Empezados los tests de Controller con @SpringBootTest y @AutoConfigureMockMvc
