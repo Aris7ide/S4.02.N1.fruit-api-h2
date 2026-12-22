@@ -1,21 +1,25 @@
 package cat.itacademy.s04.s02.n01.fruit.service;
 
+import cat.itacademy.s04.s02.n01.fruit.exceptions.FruitNotFoundException;
 import cat.itacademy.s04.s02.n01.fruit.model.Fruit;
 import cat.itacademy.s04.s02.n01.fruit.model.dto.FruitMapper;
 import cat.itacademy.s04.s02.n01.fruit.model.dto.FruitRequest;
 import cat.itacademy.s04.s02.n01.fruit.model.dto.FruitResponse;
 import cat.itacademy.s04.s02.n01.fruit.repository.FruitRepository;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -25,8 +29,8 @@ class FruitServiceTest {
     @Mock
     private FruitRepository fruitRepository;
 
-    @Mock
-    private FruitMapper fruitMapper;
+    @Spy
+    private FruitMapper fruitMapper = new FruitMapper();
 
     @InjectMocks
     private FruitService fruitService;
@@ -40,31 +44,28 @@ class FruitServiceTest {
 
     @BeforeEach
     void setUp() {
-        apple = new Fruit();
-        banana = new Fruit();
-        appleResponse = new FruitResponse(1L, "Apple", 23);
-        bananaResponse = new FruitResponse(1L, "Banana", 22);
+        apple = new Fruit("Apple",23);
+        banana = new Fruit("Banana",45);
         appleRequest = new FruitRequest("Apple", 23);
-        bananaRequest = new FruitRequest("Banana", 22);
+        bananaRequest = new FruitRequest("Banana", 45);
     }
 
     @Test
+    @DisplayName("Should save a fruit")
     void shouldSaveFruit() {
-        when(fruitMapper.toEntity(appleRequest)).thenReturn(apple);
-        when(fruitRepository.save(apple)).thenReturn(apple);
-        when(fruitMapper.toResponse(apple)).thenReturn(appleResponse);
+        when(fruitRepository.save(any(Fruit.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
-        FruitResponse fruit = fruitService.save(appleRequest);
+        FruitResponse result = fruitService.save(appleRequest);
 
-        assertEquals(appleResponse,fruit);
-        verify(fruitRepository).save(apple);
+        assertEquals("Apple", result.name());
+        assertEquals(23,result.weightInKilos());
+        verify(fruitRepository).save(any(Fruit.class));
     }
 
     @Test
+    @DisplayName("Should get all the fruit")
     void shouldGetAllTheFruitsInMemory() {
         when(fruitRepository.findAll()).thenReturn(List.of(apple, banana));
-        when(fruitMapper.toResponse(apple)).thenReturn(appleResponse);
-        when(fruitMapper.toResponse(banana)).thenReturn(bananaResponse);
 
         List<FruitResponse> fruits = fruitService.getAll();
 
@@ -74,17 +75,93 @@ class FruitServiceTest {
     }
 
     @Test
-    void shouldGetFruitById() {
-        when(fruitRepository.findById(appleResponse.id())).thenReturn(Optional.of(apple));
-        when(fruitMapper.toResponse(apple)).thenReturn(appleResponse);
+    @DisplayName("If no fruit is saved should get an empty list")
+    void shouldGetAnEmptyListOfFruits() {
+        when(fruitRepository.findAll()).thenReturn(List.of());
 
-        Optional<FruitResponse> result = fruitService.getFruitById(appleResponse.id());
+        List<FruitResponse> fruits = fruitService.getAll();
+
+        assertEquals(0, fruits.size());
+        verify(fruitRepository).findAll();
+    }
+
+    @Test
+    @DisplayName("Should get a fruit by ID")
+    void shouldGetFruitById() {
+        when(fruitRepository.findById(1L)).thenReturn(Optional.of(apple));
+
+        Optional<FruitResponse> result = fruitService.getFruitById(1L);
 
         assertTrue(result.isPresent());
         assertEquals("Apple", result.get().name());
     }
 
+    @Test
+    @DisplayName("Should launch exception when fruit not found by ID")
+    void shouldGetFruitNotFound() {
+        long missingId = 999L;
+        when(fruitRepository.findById(missingId)).thenReturn(Optional.empty());
 
+        FruitNotFoundException ex = assertThrows(FruitNotFoundException.class, () -> fruitService.getFruitById(missingId));
+        assertEquals("No such fruit with id " + missingId, ex.getMessage());
+    }
 
+    @Test
+    @DisplayName("Should find fruit by name")
+    void shouldGetFruitByName() {
+        when(fruitRepository.findByNameIgnoreCase("Apple")).thenReturn(List.of(apple));
 
+        List<FruitResponse> fruits = fruitService.getFruitByName("Apple");
+
+        assertEquals(1, fruits.size());
+        assertEquals("Apple", fruits.getFirst().name());
+    }
+
+    @Test
+    @DisplayName("Should give empty list when not found by name")
+    void shouldGetEmptyListWhenNameNotFound() {
+        when(fruitRepository.findByNameIgnoreCase("Lotus")).thenReturn(List.of());
+
+        List<FruitResponse> fruits = fruitService.getFruitByName("Lotus");
+
+        assertEquals(0, fruits.size());
+        verify(fruitRepository).findByNameIgnoreCase("Lotus");
+    }
+
+    @Test
+    @DisplayName("Should update existent fruit")
+    void shouldUpdateExistentFruit() {
+        FruitRequest fruitUpdateRequest = new FruitRequest("Lotus", 23);
+
+        when(fruitRepository.findById(1L)).thenReturn(Optional.of(apple));
+        when(fruitRepository.save(apple)).thenReturn(apple);
+
+        FruitResponse result = fruitService.update(fruitUpdateRequest, 1L);
+
+        assertEquals("Lotus", result.name());
+        verify(fruitRepository).save(apple);
+    }
+
+    @Test
+    @DisplayName("Should launch not found when fruit not found in update")
+    void shouldLaunchNotFoundWhenFruitNotFound() {
+        when(fruitRepository.findById(12L)).thenReturn(Optional.empty());
+
+        assertThrows(FruitNotFoundException.class, () -> fruitService.update(new FruitRequest("Lotus",45), 12L));
+    }
+
+    @Test
+    @DisplayName("Should delete one fruit")
+    void shouldDeleteOneFruit() {
+        fruitService.deleteFruit(1L);
+
+        verify(fruitRepository).deleteById(1L);
+    }
+
+    @Test
+    @DisplayName("Should delete all fruits")
+    void shouldDeleteAllFruits() {
+        fruitService.deleteAll();
+        verify(fruitRepository).deleteAll();
+    }
 }
