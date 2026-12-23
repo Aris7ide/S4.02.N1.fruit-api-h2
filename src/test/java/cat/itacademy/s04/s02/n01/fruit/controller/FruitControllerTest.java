@@ -1,7 +1,9 @@
 package cat.itacademy.s04.s02.n01.fruit.controller;
 
 import cat.itacademy.s04.s02.n01.fruit.model.Fruit;
+import cat.itacademy.s04.s02.n02.provider.model.Provider;
 import cat.itacademy.s04.s02.n01.fruit.repository.FruitRepository;
+import cat.itacademy.s04.s02.n02.provider.repository.ProviderRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -16,14 +18,13 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.*;
-
 @SpringBootTest
 @AutoConfigureMockMvc
 class FruitControllerTest {
 
     private Fruit apple;
     private Fruit orange;
+    private Provider provider;
 
     @Autowired
     private MockMvc mockMvc;
@@ -31,12 +32,19 @@ class FruitControllerTest {
     @Autowired
     private FruitRepository fruitRepository;
 
+    @Autowired
+    private ProviderRepository providerRepository;
+
     @BeforeEach
     void setUp() {
         fruitRepository.deleteAll();
+        providerRepository.deleteAll();
 
-        apple = new Fruit("Apple",23);
-        orange = new Fruit("Orange",22);
+        provider = new Provider("Africa");
+        providerRepository.save(provider);
+
+        apple = new Fruit("Apple",23, provider);
+        orange = new Fruit("Orange",22, provider);
     }
 
     @Test

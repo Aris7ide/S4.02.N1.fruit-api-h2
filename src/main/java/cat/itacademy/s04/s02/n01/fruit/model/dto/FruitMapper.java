@@ -7,13 +7,14 @@ import org.springframework.stereotype.Service;
 public class FruitMapper {
 
     public FruitResponse toResponse(Fruit fruit) {
-        return new FruitResponse(fruit.getId(), fruit.getName(), fruit.getWeightInKilos());
+        return new FruitResponse(fruit.getId(), fruit.getName(), fruit.getWeightInKilos(),  fruit.getProvider());
     }
 
     public Fruit toEntity(FruitRequest request){
         Fruit fruit = new Fruit();
         fruit.setName(request.name());
         fruit.setWeightInKilos(request.weightInKilos());
+        fruit.setProvider(request.provider());
 
         return fruit;
     }

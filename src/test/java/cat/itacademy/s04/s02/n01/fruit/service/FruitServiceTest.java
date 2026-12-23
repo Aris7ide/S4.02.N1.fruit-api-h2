@@ -2,6 +2,7 @@ package cat.itacademy.s04.s02.n01.fruit.service;
 
 import cat.itacademy.s04.s02.n01.fruit.exceptions.FruitNotFoundException;
 import cat.itacademy.s04.s02.n01.fruit.model.Fruit;
+import cat.itacademy.s04.s02.n02.provider.model.Provider;
 import cat.itacademy.s04.s02.n01.fruit.model.dto.FruitMapper;
 import cat.itacademy.s04.s02.n01.fruit.model.dto.FruitRequest;
 import cat.itacademy.s04.s02.n01.fruit.model.dto.FruitResponse;
@@ -37,17 +38,16 @@ class FruitServiceTest {
 
     private Fruit apple;
     private Fruit banana;
-    private FruitResponse appleResponse;
-    private FruitResponse bananaResponse;
+    private Provider provider;
     private FruitRequest appleRequest;
     private FruitRequest bananaRequest;
 
     @BeforeEach
     void setUp() {
-        apple = new Fruit("Apple",23);
-        banana = new Fruit("Banana",45);
-        appleRequest = new FruitRequest("Apple", 23);
-        bananaRequest = new FruitRequest("Banana", 45);
+        apple = new Fruit("Apple",23,  provider);
+        banana = new Fruit("Banana",45,  provider);
+        appleRequest = new FruitRequest("Apple", 23,  provider);
+        bananaRequest = new FruitRequest("Banana", 45, provider);
     }
 
     @Test
@@ -131,7 +131,7 @@ class FruitServiceTest {
     @Test
     @DisplayName("Should update existent fruit")
     void shouldUpdateExistentFruit() {
-        FruitRequest fruitUpdateRequest = new FruitRequest("Lotus", 23);
+        FruitRequest fruitUpdateRequest = new FruitRequest("Lotus", 23, provider);
 
         when(fruitRepository.findById(1L)).thenReturn(Optional.of(apple));
         when(fruitRepository.save(apple)).thenReturn(apple);
@@ -147,7 +147,7 @@ class FruitServiceTest {
     void shouldLaunchNotFoundWhenFruitNotFound() {
         when(fruitRepository.findById(12L)).thenReturn(Optional.empty());
 
-        assertThrows(FruitNotFoundException.class, () -> fruitService.update(new FruitRequest("Lotus",45), 12L));
+        assertThrows(FruitNotFoundException.class, () -> fruitService.update(new FruitRequest("Lotus",45, provider), 12L));
     }
 
     @Test
