@@ -22,13 +22,18 @@ public class Provider {
     @Column(nullable = false, unique = true)
     private String name;
 
+    @NotBlank
+    @Column(nullable = false)
+    private String country;
+
     @OneToMany(mappedBy = "provider")
     private List<Fruit> fruits = new ArrayList<>();
 
     public Provider() {}
 
-    public Provider(String name) {
+    public Provider(String name, String country) {
         this.name = name;
+        this.country = country;
     }
 
 

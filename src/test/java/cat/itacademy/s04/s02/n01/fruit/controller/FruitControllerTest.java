@@ -40,7 +40,7 @@ class FruitControllerTest {
         fruitRepository.deleteAll();
         providerRepository.deleteAll();
 
-        provider = new Provider("Africa");
+        provider = new Provider("Brian", "UK");
         providerRepository.save(provider);
 
         apple = new Fruit("Apple",23, provider);
