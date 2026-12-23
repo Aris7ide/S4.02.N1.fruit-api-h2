@@ -13,8 +13,7 @@ import lombok.Setter;
 @Setter
 public class Fruit {
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.AUTO)
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     private long id;
 
     @NotBlank

@@ -1,6 +1,6 @@
-package cat.itacademy.s04.s02.n01.fruit.exceptions;
+package cat.itacademy.s04.s02.common.utils;
 
-import cat.itacademy.s04.s02.n01.fruit.model.dto.ErrorResponse;
+import cat.itacademy.s04.s02.n01.fruit.exceptions.FruitNotFoundException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;

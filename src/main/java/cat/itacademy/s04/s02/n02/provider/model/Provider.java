@@ -3,6 +3,7 @@ package cat.itacademy.s04.s02.n02.provider.model;
 import cat.itacademy.s04.s02.n01.fruit.model.Fruit;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
+import lombok.Getter;
 import lombok.Setter;
 
 import java.util.ArrayList;
@@ -11,9 +12,10 @@ import java.util.List;
 @Entity
 @Table(name = "Providers")
 @Setter
+@Getter
 public class Provider {
 
-    @Id @GeneratedValue(strategy = GenerationType.AUTO)
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     private int id;
 
     @NotBlank
