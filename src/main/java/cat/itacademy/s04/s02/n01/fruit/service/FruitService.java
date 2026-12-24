@@ -6,8 +6,12 @@ import cat.itacademy.s04.s02.n01.fruit.model.dto.FruitMapper;
 import cat.itacademy.s04.s02.n01.fruit.model.dto.FruitRequest;
 import cat.itacademy.s04.s02.n01.fruit.model.dto.FruitResponse;
 import cat.itacademy.s04.s02.n01.fruit.repository.FruitRepository;
+import cat.itacademy.s04.s02.n02.provider.model.Provider;
+import cat.itacademy.s04.s02.n02.provider.repository.ProviderRepository;
+import cat.itacademy.s04.s02.n02.provider.service.ProviderService;
 import org.springframework.stereotype.Service;
 
+import java.nio.file.ProviderNotFoundException;
 import java.util.List;
 import java.util.Optional;
 
@@ -15,14 +19,22 @@ import java.util.Optional;
 public class FruitService {
     private final FruitRepository fruitRepository;
     private final FruitMapper fruitMapper;
+    private final ProviderRepository providerRepository;
 
-    public FruitService(FruitRepository fruitRepository, FruitMapper fruitMapper) {
+    public FruitService(FruitRepository fruitRepository, FruitMapper fruitMapper,  ProviderRepository providerRepository) {
         this.fruitRepository = fruitRepository;
         this.fruitMapper = fruitMapper;
+        this.providerRepository = providerRepository;
     }
 
     public FruitResponse save(FruitRequest fruitRequest) {
-        return fruitMapper.toResponse(fruitRepository.save(fruitMapper.toEntity(fruitRequest)));
+        Provider provider = providerRepository.findById(fruitRequest.providerId())
+                .orElseThrow(() -> new FruitNotFoundException(fruitRequest.providerId()));
+
+        Fruit fruit = fruitMapper.toEntity(fruitRequest, provider);
+        fruit.setProvider(provider);
+
+        return fruitMapper.toResponse(fruitRepository.save(fruit));
     }
 
     public List<FruitResponse> getAll() {

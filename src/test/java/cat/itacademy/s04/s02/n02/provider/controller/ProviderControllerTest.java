@@ -37,13 +37,12 @@ class ProviderControllerTest {
 
     @BeforeEach
     public void setup(){
-        providerRepository.deleteAll();
+
         fruitRepository.deleteAll();
+        providerRepository.deleteAll();
 
         lagranja = new Provider("La Granja", "Spain");
         brian = new Provider("Brian", "UK");
-        manzana = new Fruit("Manzana", 34, lagranja);
-        banana = new Fruit("Banana", 21, brian);
     }
 
     @Test

@@ -60,8 +60,8 @@ class FruitControllerTest {
     @Test
     void createFruit() throws Exception {
         String json = """
-                {"name": "Apple","weightInKilos": 23}
-                """;
+                {"name": "Apple","weightInKilos": 23, "providerId": %d}
+                """.formatted(provider.getId());
 
         mockMvc.perform(post("/fruit")
                 .contentType(MediaType.APPLICATION_JSON)
@@ -84,7 +84,7 @@ class FruitControllerTest {
     void getFruitByName() throws Exception {
         fruitRepository.saveAll(List.of(apple,orange));
 
-        mockMvc.perform(get("/fruit").param("name","Apple"))
+        mockMvc.perform(get("/fruit/search").param("name","Apple"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].name").value("Apple"));
     }
@@ -94,8 +94,8 @@ class FruitControllerTest {
         fruitRepository.saveAll(List.of(apple,orange));
 
         String json = """
-                {"name": "Apple","weightInKilos": 40}
-                """;
+                {"name": "Apple","weightInKilos": 40,"providerId": %d}
+                """.formatted(provider.getId());
 
         mockMvc.perform(post("/fruit/{id}", apple.getId())
                 .contentType(MediaType.APPLICATION_JSON)

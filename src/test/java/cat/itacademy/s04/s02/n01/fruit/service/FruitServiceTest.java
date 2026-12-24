@@ -7,6 +7,7 @@ import cat.itacademy.s04.s02.n01.fruit.model.dto.FruitMapper;
 import cat.itacademy.s04.s02.n01.fruit.model.dto.FruitRequest;
 import cat.itacademy.s04.s02.n01.fruit.model.dto.FruitResponse;
 import cat.itacademy.s04.s02.n01.fruit.repository.FruitRepository;
+import cat.itacademy.s04.s02.n02.provider.repository.ProviderRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -30,8 +31,11 @@ class FruitServiceTest {
     @Mock
     private FruitRepository fruitRepository;
 
+    @Mock
+    private ProviderRepository providerRepository;
+
     @Spy
-    private FruitMapper fruitMapper = new FruitMapper();
+    private FruitMapper fruitMapper = new FruitMapper(providerRepository);
 
     @InjectMocks
     private FruitService fruitService;
@@ -44,15 +48,17 @@ class FruitServiceTest {
 
     @BeforeEach
     void setUp() {
+        provider = new Provider("La Granja","UK");
         apple = new Fruit("Apple",23,  provider);
         banana = new Fruit("Banana",45,  provider);
-        appleRequest = new FruitRequest("Apple", 23,  provider);
-        bananaRequest = new FruitRequest("Banana", 45, provider);
+        appleRequest = new FruitRequest("Apple", 23, 1);
+        bananaRequest = new FruitRequest("Banana", 45, 1);
     }
 
     @Test
     @DisplayName("Should save a fruit")
     void shouldSaveFruit() {
+        when(providerRepository.findById(1)).thenReturn(Optional.of(provider));
         when(fruitRepository.save(any(Fruit.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
         FruitResponse result = fruitService.save(appleRequest);
@@ -131,7 +137,7 @@ class FruitServiceTest {
     @Test
     @DisplayName("Should update existent fruit")
     void shouldUpdateExistentFruit() {
-        FruitRequest fruitUpdateRequest = new FruitRequest("Lotus", 23, provider);
+        FruitRequest fruitUpdateRequest = new FruitRequest("Lotus", 23, provider.getId());
 
         when(fruitRepository.findById(1L)).thenReturn(Optional.of(apple));
         when(fruitRepository.save(apple)).thenReturn(apple);
@@ -147,7 +153,7 @@ class FruitServiceTest {
     void shouldLaunchNotFoundWhenFruitNotFound() {
         when(fruitRepository.findById(12L)).thenReturn(Optional.empty());
 
-        assertThrows(FruitNotFoundException.class, () -> fruitService.update(new FruitRequest("Lotus",45, provider), 12L));
+        assertThrows(FruitNotFoundException.class, () -> fruitService.update(new FruitRequest("Lotus",45, provider.getId()), 12L));
     }
 
     @Test

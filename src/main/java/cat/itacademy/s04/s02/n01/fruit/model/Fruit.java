@@ -22,8 +22,8 @@ public class Fruit {
     @Positive
     private int weightInKilos;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "provider_id")
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "provider_id", nullable = false)
     private Provider provider;
 
     public Fruit() {}
