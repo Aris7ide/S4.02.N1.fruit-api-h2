@@ -74,7 +74,7 @@ class ProviderServiceTest {
     void shouldGetAllProviders() {
         when(providerRepository.findAll()).thenReturn(List.of(lagranja, brian));
 
-        List<ProviderResponse> result = providerService.getAll();
+        List<ProviderSummary> result = providerService.getAll();
 
         assertEquals(2, result.size());
         assertEquals("Brian", result.get(1).name());
@@ -84,7 +84,7 @@ class ProviderServiceTest {
     void shouldGetEmptyList() {
         when(providerRepository.findAll()).thenReturn(List.of());
 
-        List<ProviderResponse> result = providerService.getAll();
+        List<ProviderSummary> result = providerService.getAll();
 
         assertEquals(0, result.size());
     }
@@ -92,6 +92,7 @@ class ProviderServiceTest {
     @Test
     void shouldUpdateProvider() {
         when(providerRepository.findById(1)).thenReturn(Optional.of(lagranja));
+        when(providerRepository.save(lagranja)).thenReturn(lagranja);
 
         ProviderResponse result = providerService.updateProvider(lagranjaRequest,1);
 

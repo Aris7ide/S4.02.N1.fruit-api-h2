@@ -1,6 +1,5 @@
 package cat.itacademy.s04.s02.n01.fruit.model.dto;
 
-import cat.itacademy.s04.s02.n01.fruit.exceptions.FruitNotFoundException;
 import cat.itacademy.s04.s02.n01.fruit.model.Fruit;
 import cat.itacademy.s04.s02.n02.provider.model.Provider;
 import cat.itacademy.s04.s02.n02.provider.model.dto.ProviderSummary;
@@ -9,7 +8,8 @@ import org.springframework.stereotype.Service;
 
 @Service
 public class FruitMapper {
-    private ProviderRepository providerRepository;
+
+    ProviderRepository providerRepository;
 
     public FruitMapper(ProviderRepository providerRepository) {
         this.providerRepository = providerRepository;

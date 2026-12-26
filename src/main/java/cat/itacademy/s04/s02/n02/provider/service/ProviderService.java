@@ -49,7 +49,7 @@ public class ProviderService {
         providerFound.setName(providerRequest.name());
         providerFound.setCountry(providerRequest.country());
 
-        return providerMapper.toResponse(providerFound);
+        return providerMapper.toResponse(providerRepository.save(providerFound));
     }
 
     public void deleteProvider(int providerId) {

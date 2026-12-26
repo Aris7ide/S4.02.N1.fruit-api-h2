@@ -35,7 +35,7 @@ public class ProviderController {
 
     @PutMapping("/{id}")
     public ProviderResponse update(@Valid @RequestBody ProviderRequest providerRequest, @PathVariable int id){
-        return providerService.updateProvider(providerRequest, id); //todo not updating
+        return providerService.updateProvider(providerRequest, id);
     }
 
     @GetMapping("/{id}")
