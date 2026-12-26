@@ -24,7 +24,9 @@ class FruitControllerTest {
 
     private Fruit apple;
     private Fruit orange;
-    private Provider provider;
+    private Fruit banana;
+    private Provider ukfarms;
+    private Provider brian;
 
     @Autowired
     private MockMvc mockMvc;
@@ -40,11 +42,15 @@ class FruitControllerTest {
         fruitRepository.deleteAll();
         providerRepository.deleteAll();
 
-        provider = new Provider("Brian", "UK");
-        providerRepository.save(provider);
+        ukfarms= new Provider("UK Farms", "UK");
+        brian= new Provider("Brian", "Germany");
+        providerRepository.save(brian);
+        providerRepository.save(ukfarms);
 
-        apple = new Fruit("Apple",23, provider);
-        orange = new Fruit("Orange",22, provider);
+        apple = new Fruit("Apple",23, ukfarms);
+        orange = new Fruit("Orange",22, ukfarms);
+        banana = new Fruit("Banana",23, brian);
+
     }
 
     @Test
@@ -61,7 +67,7 @@ class FruitControllerTest {
     void createFruit() throws Exception {
         String json = """
                 {"name": "Apple","weightInKilos": 23, "providerId": %d}
-                """.formatted(provider.getId());
+                """.formatted(ukfarms.getId());
 
         mockMvc.perform(post("/fruit")
                 .contentType(MediaType.APPLICATION_JSON)
@@ -90,12 +96,24 @@ class FruitControllerTest {
     }
 
     @Test
+    void getFruitByProviderId() throws Exception {
+        fruitRepository.saveAll(List.of(apple, orange, banana));
+
+        mockMvc.perform(get("/fruit/filter").param("providerId", String.valueOf(ukfarms.getId())))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(2))
+                .andExpect(jsonPath("$[0].name").value("Apple"))
+                .andExpect(jsonPath("$[1].name").value("Orange"))
+                .andExpect(jsonPath("$[1].weightInKilos").value(22));
+    }
+
+    @Test
     void updateFruit() throws Exception {
         fruitRepository.saveAll(List.of(apple,orange));
 
         String json = """
                 {"name": "Apple","weightInKilos": 40,"providerId": %d}
-                """.formatted(provider.getId());
+                """.formatted(ukfarms.getId());
 
         mockMvc.perform(post("/fruit/{id}", apple.getId())
                 .contentType(MediaType.APPLICATION_JSON)

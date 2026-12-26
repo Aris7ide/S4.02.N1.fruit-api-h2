@@ -41,8 +41,12 @@ class FruitController {
         return service.getFruitByName(name);
     }
 
+    @GetMapping("/fruit/filter")
+    public List<FruitResponse> getFruitsByProvider(@RequestParam int providerId) {
+        return service.filterFruitByProviderId(providerId);
+    }
+
     @PostMapping("/fruit/{id}")
-    @ResponseStatus(HttpStatus.OK)
     public FruitResponse updateFruit(@PathVariable long id,@Valid @RequestBody FruitRequest fruit) {
         return service.update(fruit, id);
     }
@@ -58,4 +62,5 @@ class FruitController {
     public void deleteAllFruits() {
         service.deleteAll();
     }
+
 }

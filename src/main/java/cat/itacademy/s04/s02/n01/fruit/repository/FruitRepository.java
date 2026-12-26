@@ -7,4 +7,5 @@ import java.util.List;
 
 public interface FruitRepository extends JpaRepository<Fruit, Long> {
     List<Fruit> findByNameIgnoreCase(String name);
+    List<Fruit> findByProviderId(int id);
 }

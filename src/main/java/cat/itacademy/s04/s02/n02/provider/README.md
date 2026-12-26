@@ -31,4 +31,5 @@ Además de los nuevos endpoints relacionados con proveedores, es necesario que t
 - ahora con la imagen ya descargada y el docker ya estoy connectado al MySQL
 - he creado un feature distinto n02.provider y creado ProviderRepository y Provider
 - tambièn he refactorizado los tests de FruitController para que sigan funcionando
-- 
+- he tenido que soluccionar muchas incongruenzas en las pruebas de fruitsController y service
+- añadiendo Provider y connectandolos muchos metodos se han roto

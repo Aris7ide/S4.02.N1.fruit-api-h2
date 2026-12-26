@@ -2,6 +2,7 @@ package cat.itacademy.s04.s02.n01.fruit.service;
 
 import cat.itacademy.s04.s02.n01.fruit.exceptions.FruitNotFoundException;
 import cat.itacademy.s04.s02.n01.fruit.model.Fruit;
+import cat.itacademy.s04.s02.n02.provider.exceptions.ProvNotFoundException;
 import cat.itacademy.s04.s02.n02.provider.model.Provider;
 import cat.itacademy.s04.s02.n01.fruit.model.dto.FruitMapper;
 import cat.itacademy.s04.s02.n01.fruit.model.dto.FruitRequest;
@@ -22,8 +23,7 @@ import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 class FruitServiceTest {
@@ -66,6 +66,14 @@ class FruitServiceTest {
         assertEquals("Apple", result.name());
         assertEquals(23,result.weightInKilos());
         verify(fruitRepository).save(any(Fruit.class));
+    }
+
+    @Test
+    @DisplayName("Should give 404 not found when provider does not exist")
+    void shouldLaunchExceptionWhenProviderNotFound() {
+        when(providerRepository.findById(1)).thenReturn(Optional.empty());
+
+        assertThrows(ProvNotFoundException.class, () -> fruitService.save(appleRequest));
     }
 
     @Test
@@ -132,6 +140,30 @@ class FruitServiceTest {
 
         assertEquals(0, fruits.size());
         verify(fruitRepository).findByNameIgnoreCase("Lotus");
+    }
+
+    @Test
+    @DisplayName("Should filter fruit by provider")
+    void shouldFilterFruitByProvider() {
+        when(providerRepository.existsById(1)).thenReturn(true);
+        when(fruitRepository.findByProviderId(1)).thenReturn(List.of(apple, banana));
+
+        List<FruitResponse> result = fruitService.filterFruitByProviderId(1);
+
+        assertEquals(2, result.size());
+        assertEquals("Apple", result.get(0).name());
+        assertEquals(45, result.get(1).weightInKilos());
+        verify(fruitRepository).findByProviderId(1);
+    }
+
+    @Test
+    @DisplayName("Should launch exception when Provider does not exist when filter by Provider")
+    void shouldLaunch404WhenProviderNotFound() {
+        when(providerRepository.existsById(3)).thenReturn(false);
+
+        assertThrows(ProvNotFoundException.class, () -> fruitService.filterFruitByProviderId(3));
+
+        verify(fruitRepository, never()).findByProviderId(3);
     }
 
     @Test

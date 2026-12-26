@@ -1,5 +1,9 @@
 package cat.itacademy.s04.s02.n02.provider.service;
 
+import cat.itacademy.s04.s02.n01.fruit.model.Fruit;
+import cat.itacademy.s04.s02.n01.fruit.repository.FruitRepository;
+import cat.itacademy.s04.s02.n02.provider.exceptions.ProvNotEmpty;
+import cat.itacademy.s04.s02.n02.provider.exceptions.ProvNotFoundException;
 import cat.itacademy.s04.s02.n02.provider.model.Provider;
 import cat.itacademy.s04.s02.n02.provider.model.dto.ProviderMapper;
 import cat.itacademy.s04.s02.n02.provider.model.dto.ProviderRequest;
@@ -13,16 +17,21 @@ import org.mockito.Mock;
 import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.util.List;
+import java.util.Optional;
+
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 class ProviderServiceTest {
 
     @Mock
     private ProviderRepository providerRepository;
+
+    @Mock
+    private FruitRepository fruitRepository;
 
     @Spy
     private ProviderMapper providerMapper;
@@ -34,6 +43,8 @@ class ProviderServiceTest {
     private Provider brian;
     private ProviderRequest lagranjaRequest;
     private ProviderRequest brianRequest;
+    private Fruit banana;
+    private Fruit apple;
 
     @BeforeEach
     void setUp() {
@@ -41,6 +52,9 @@ class ProviderServiceTest {
         brian = new Provider("Brian", "UK");
         lagranjaRequest = new ProviderRequest("La granja", "Spain");
         brianRequest = new ProviderRequest("Brian", "UK");
+        banana = new Fruit();
+        apple = new Fruit();
+
 
     }
 
@@ -53,6 +67,71 @@ class ProviderServiceTest {
         assertEquals("La granja", result.name());
         assertEquals(0, result.fruits().size());
         verify(providerRepository).save(any(Provider.class));
+    }
+
+    @Test
+    void shouldGetAllProviders() {
+        when(providerRepository.findAll()).thenReturn(List.of(lagranja, brian));
+
+        List<ProviderResponse> result = providerService.getAll();
+
+        assertEquals(2, result.size());
+        assertEquals("Brian", result.get(1).name());
+    }
+
+    @Test
+    void shouldGetEmptyList() {
+        when(providerRepository.findAll()).thenReturn(List.of());
+
+        List<ProviderResponse> result = providerService.getAll();
+
+        assertEquals(0, result.size());
+    }
+
+    @Test
+    void shouldUpdateProvider() {
+        when(providerRepository.findById(1)).thenReturn(Optional.of(lagranja));
+
+        ProviderResponse result = providerService.updateProvider(lagranjaRequest,1);
+
+        assertEquals("La granja", result.name());
+        assertEquals("Spain", result.country());
+    }
+
+    @Test
+    void shouldLaunchExceptionWhenProviderNotFound() {
+        when(providerRepository.findById(1)).thenReturn(Optional.empty());
+
+        assertThrows(ProvNotFoundException.class, () -> providerService.updateProvider(lagranjaRequest,1));
+    }
+
+    @Test
+    void shouldDeleteProviderById() {
+        when(fruitRepository.findByProviderId(1)).thenReturn(List.of());
+        when(providerRepository.findById(1)).thenReturn(Optional.of(lagranja));
+
+        assertDoesNotThrow(() -> providerService.deleteProvider(1));
+
+        verify(providerRepository).deleteById(1);
+    }
+
+    @Test
+    void shouldNotDeleteProviderByIdWhenHasFruits() {
+        when(fruitRepository.findByProviderId(1)).thenReturn(List.of(banana, apple));
+        when(providerRepository.findById(1)).thenReturn(Optional.of(lagranja));
+
+        assertThrows(ProvNotEmpty.class, () -> providerService.deleteProvider(1));
+
+        verify(providerRepository, never()).deleteById(1);
+    }
+
+    @Test
+    void shouldLaunchExceptionWhenProviderNotFoundInDelete() {
+        when(providerRepository.findById(1)).thenReturn(Optional.empty());
+
+        assertThrows(ProvNotFoundException.class, () -> providerService.deleteProvider(1));
+
+        verify(providerRepository, never()).deleteById(1);
     }
 
 

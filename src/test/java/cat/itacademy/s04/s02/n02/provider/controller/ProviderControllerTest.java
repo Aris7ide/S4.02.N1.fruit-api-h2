@@ -12,10 +12,12 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
+import java.util.List;
+
 import static org.junit.jupiter.api.Assertions.*;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -57,6 +59,40 @@ class ProviderControllerTest {
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.name").value("La Granja"))
                 .andExpect(jsonPath("$.country").value("Spain"));
+    }
+
+    @Test
+    void shouldGetAllProviders() throws Exception {
+        providerRepository.saveAll(List.of(lagranja, brian));
+
+        mockMvc.perform(get("/provider"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].name").value("La Granja"));
+    }
+
+    @Test
+    void shouldUpdateProvider() throws Exception {
+        Provider saved = providerRepository.save(lagranja);
+
+        String json = """
+                {"name": "La Granja New", "country": "Spain"}
+                """;
+
+        mockMvc.perform(put("/provider/{id}", saved.getId())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(json))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.name").value("La Granja New"));
+    }
+
+    @Test
+    void shouldDeleteById() throws Exception {
+        Provider saved = providerRepository.save(lagranja);
+
+        mockMvc.perform(delete("/provider/{id}", saved.getId()))
+                .andExpect(status().isNoContent());
+
+        assertFalse(providerRepository.existsById(saved.getId()));
     }
 
 
