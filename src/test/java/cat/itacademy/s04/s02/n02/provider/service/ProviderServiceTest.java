@@ -8,6 +8,7 @@ import cat.itacademy.s04.s02.n02.provider.model.Provider;
 import cat.itacademy.s04.s02.n02.provider.model.dto.ProviderMapper;
 import cat.itacademy.s04.s02.n02.provider.model.dto.ProviderRequest;
 import cat.itacademy.s04.s02.n02.provider.model.dto.ProviderResponse;
+import cat.itacademy.s04.s02.n02.provider.model.dto.ProviderSummary;
 import cat.itacademy.s04.s02.n02.provider.repository.ProviderRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -62,10 +63,10 @@ class ProviderServiceTest {
     void shouldSaveProvider() {
         when(providerRepository.save(any(Provider.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
-        ProviderResponse result = providerService.save(lagranjaRequest);
+        ProviderSummary result = providerService.save(lagranjaRequest);
 
         assertEquals("La granja", result.name());
-        assertEquals(0, result.fruits().size());
+        assertEquals("Spain", result.country());
         verify(providerRepository).save(any(Provider.class));
     }
 

@@ -7,6 +7,7 @@ import cat.itacademy.s04.s02.n02.provider.model.Provider;
 import cat.itacademy.s04.s02.n02.provider.model.dto.ProviderMapper;
 import cat.itacademy.s04.s02.n02.provider.model.dto.ProviderRequest;
 import cat.itacademy.s04.s02.n02.provider.model.dto.ProviderResponse;
+import cat.itacademy.s04.s02.n02.provider.model.dto.ProviderSummary;
 import cat.itacademy.s04.s02.n02.provider.repository.ProviderRepository;
 import org.springframework.stereotype.Service;
 
@@ -26,12 +27,12 @@ public class ProviderService {
         this.fruitRepository = fruitRepository;
     }
 
-    public ProviderResponse save(ProviderRequest providerRequest) {
-        return providerMapper.toResponse(providerRepository.save(providerMapper.toEntity(providerRequest)));
+    public ProviderSummary save(ProviderRequest providerRequest) {
+        return providerMapper.toSummary(providerRepository.save(providerMapper.toEntity(providerRequest)));
     }
 
-    public List<ProviderResponse> getAll() {
-        return providerRepository.findAll().stream().map(providerMapper::toResponse).toList();
+    public List<ProviderSummary> getAll() {
+        return providerRepository.findAll().stream().map(providerMapper::toSummary).toList();
     }
 
     public ProviderResponse getById(int id) {

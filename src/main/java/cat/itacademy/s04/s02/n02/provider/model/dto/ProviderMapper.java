@@ -10,6 +10,10 @@ public class ProviderMapper {
         return new ProviderResponse(provider.getId(), provider.getName(), provider.getCountry(), provider.getFruits());
     }
 
+    public ProviderSummary toSummary(Provider provider) {
+        return new ProviderSummary(provider.getId(), provider.getName(), provider.getCountry(),  provider.getFruits().size());
+    }
+
     public Provider toEntity(ProviderRequest providerRequest) {
         return new Provider(providerRequest.name(), providerRequest.country());
     }

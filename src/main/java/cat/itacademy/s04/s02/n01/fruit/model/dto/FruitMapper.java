@@ -17,7 +17,7 @@ public class FruitMapper {
 
     public FruitResponse toResponse(Fruit fruit) {
         Provider provider = fruit.getProvider();
-        ProviderSummary summary = new ProviderSummary(provider.getId(), provider.getName(), provider.getCountry());
+        ProviderSummary summary = new ProviderSummary(provider.getId(), provider.getName(), provider.getCountry(),  provider.getFruits().size());
         return new FruitResponse(fruit.getId(), fruit.getName(), fruit.getWeightInKilos(),  summary);
     }
 
