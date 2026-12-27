@@ -7,6 +7,7 @@ import cat.itacademy.s04.s02.n03.order.exceptions.DateNotValid;
 import cat.itacademy.s04.s02.n03.order.model.FruitOrder;
 import cat.itacademy.s04.s02.n03.order.model.Order;
 import cat.itacademy.s04.s02.n03.order.model.dto.FruitOrderRequest;
+import cat.itacademy.s04.s02.n03.order.model.dto.OrderMapper;
 import cat.itacademy.s04.s02.n03.order.model.dto.OrderRequest;
 import cat.itacademy.s04.s02.n03.order.model.dto.OrderResponse;
 import cat.itacademy.s04.s02.n03.order.repository.OrderRepository;
@@ -17,11 +18,13 @@ import java.time.LocalDate;
 @Service
 public class OrderService {
     private final FruitRepository fruitRepository;
-    private OrderRepository orderRepository;
+    private final OrderRepository orderRepository;
+    private final OrderMapper orderMapper;
 
-    public OrderService(FruitRepository fruitRepository, OrderRepository orderRepository) {
+    public OrderService(FruitRepository fruitRepository, OrderRepository orderRepository, OrderMapper orderMapper) {
         this.fruitRepository = fruitRepository;
         this.orderRepository = orderRepository;
+        this.orderMapper = orderMapper;
     }
 
     public OrderResponse save(OrderRequest orderRequest) {
@@ -33,22 +36,18 @@ public class OrderService {
         Order order = new Order(
                 orderRequest.clientName(),
                 orderRequest.deliveryDate(),
-                orderRequest.items().stream().map(this::toFruitOrder).toList()
+                orderRequest.items().stream().map(this::findById).toList()
         );
 
         Order saved = orderRepository.save(order);
 
-        return toResponse(saved);
+        return orderMapper.toResponse(saved);
     }
 
-    private FruitOrder toFruitOrder(FruitOrderRequest request) {
+    private FruitOrder findById(FruitOrderRequest request) {
         Fruit fruit = fruitRepository.findById(request.fruitId())
                 .orElseThrow(() -> new FruitNotFoundException(request.fruitId()));
 
-        return new FruitOrder(fruit.getId(), fruit.getName(), request.weightInKilos());
-    }
-
-    private OrderResponse toResponse(Order order) {
-        return new OrderResponse(order.getId(),order.getClientName(),order.getDeliveryDate(),order.getItems());
+        return orderMapper.toFruitOrder(fruit);
     }
 }
