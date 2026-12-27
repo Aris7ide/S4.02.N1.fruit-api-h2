@@ -3,6 +3,7 @@ package cat.itacademy.s04.s02.common.utils;
 import cat.itacademy.s04.s02.n01.fruit.exceptions.FruitNotFoundException;
 import cat.itacademy.s04.s02.n02.provider.exceptions.ProvNotEmpty;
 import cat.itacademy.s04.s02.n02.provider.exceptions.ProvNotFoundException;
+import cat.itacademy.s04.s02.n03.order.exceptions.DateNotValid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -37,6 +38,16 @@ public class GlobalExceptionsHandler {
 
     @ExceptionHandler (ProvNotEmpty.class)
     public ResponseEntity<ErrorResponse> handleProvNotEmpty(ProvNotEmpty ex) {
+        ErrorResponse body = new ErrorResponse(
+                HttpStatus.BAD_REQUEST.value(),
+                ex.getMessage(),
+                LocalDateTime.now()
+        );
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(body);
+    }
+
+    @ExceptionHandler (DateNotValid.class)
+    public ResponseEntity<ErrorResponse> handleDateNotValid(DateNotValid ex) {
         ErrorResponse body = new ErrorResponse(
                 HttpStatus.BAD_REQUEST.value(),
                 ex.getMessage(),
