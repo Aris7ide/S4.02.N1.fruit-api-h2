@@ -12,6 +12,12 @@ services:
       test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-pTESTPASSWORD"]
       interval: 5s
       retries: 20
+  mongo:
+    image: mongo:8
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-data:/data/db
 
   app:
     build: .
@@ -19,11 +25,15 @@ services:
       - "8080:8080"
     environment:
       SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/fruitdb
+      SPRING_MONGODB_URI: mongodb://mongo:27017/fruitdb
       DB_USER: root
       DB_PASSWORD: TESTPASSWORD
     depends_on:
       mysql:
         condition: service_healthy
 
+
+
 volumes:
   mysql-data:
+  mongo-data:
