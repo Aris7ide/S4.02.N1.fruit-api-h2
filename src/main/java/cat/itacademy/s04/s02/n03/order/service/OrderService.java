@@ -14,6 +14,7 @@ import cat.itacademy.s04.s02.n03.order.repository.OrderRepository;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
+import java.util.List;
 
 @Service
 public class OrderService {
@@ -42,6 +43,10 @@ public class OrderService {
         Order saved = orderRepository.save(order);
 
         return orderMapper.toResponse(saved);
+    }
+
+    public List<OrderResponse> findAll() {
+        return orderRepository.findAll().stream().map(orderMapper::toResponse).toList();
     }
 
     private FruitOrder findById(FruitOrderRequest request) {

@@ -7,6 +7,8 @@ import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 @RestController
 @RequestMapping("/mongo/order")
 public class OrderController {
@@ -21,6 +23,11 @@ public class OrderController {
     @ResponseStatus(HttpStatus.CREATED)
     public OrderResponse create(@Valid @RequestBody OrderRequest orderRequest){
         return orderService.save(orderRequest);
+    }
+
+    @GetMapping
+    public List<OrderResponse> findAll(){
+        return orderService.findAll();
     }
 
 

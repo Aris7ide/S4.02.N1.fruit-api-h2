@@ -23,6 +23,7 @@ import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -59,6 +60,19 @@ class OrderControllerTest {
                 .content(json))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.clientName").value("Ale"));
+    }
+
+    @Test
+    void shouldReturnAllOrders() throws Exception {
+        OrderResponse response = new OrderResponse("abc123", "Ale",
+                LocalDate.of(2028, 1, 1), List.of(new FruitOrder(1L, "Apple", 5)));
+        when(orderService.findAll()).thenReturn(List.of(response));
+
+        mockMvc.perform(get("/mongo/order"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].clientName").value("Ale"))
+                .andExpect(jsonPath("$[0].items[0].fruitName").value("Apple"));
     }
 
 }

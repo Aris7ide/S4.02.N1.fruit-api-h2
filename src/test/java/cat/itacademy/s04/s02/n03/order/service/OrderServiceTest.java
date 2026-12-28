@@ -5,6 +5,7 @@ import cat.itacademy.s04.s02.n01.fruit.model.Fruit;
 import cat.itacademy.s04.s02.n01.fruit.repository.FruitRepository;
 import cat.itacademy.s04.s02.n02.provider.model.Provider;
 import cat.itacademy.s04.s02.n03.order.exceptions.DateNotValid;
+import cat.itacademy.s04.s02.n03.order.model.FruitOrder;
 import cat.itacademy.s04.s02.n03.order.model.Order;
 import cat.itacademy.s04.s02.n03.order.model.dto.FruitOrderRequest;
 import cat.itacademy.s04.s02.n03.order.model.dto.OrderMapper;
@@ -82,5 +83,27 @@ class OrderServiceTest {
         assertThrows(DateNotValid.class, () -> orderService.save(wrongOrder));
 
         verify(orderRepository, never()).save(any());
+    }
+
+    @Test
+    void shouldReturnAllOrders() {
+        Order first = new Order("Angelo", LocalDate.now().plusDays(2),
+                List.of(new FruitOrder(1L, "Apple", 5)));
+        Order second = new Order("Ale", LocalDate.now().plusDays(3),
+                List.of(new FruitOrder(2L, "Banana", 8)));
+        when(orderRepository.findAll()).thenReturn(List.of(first, second));
+
+        List<OrderResponse> result = orderService.findAll();
+
+        assertEquals(2, result.size());
+        assertEquals("Angelo", result.get(0).clientName());
+        assertEquals("Ale", result.get(1).clientName());
+    }
+
+    @Test
+    void shouldReturnEmptyListWhenThereAreNoOrders() {
+        when(orderRepository.findAll()).thenReturn(List.of());
+
+        assertTrue(orderService.findAll().isEmpty());
     }
 }
