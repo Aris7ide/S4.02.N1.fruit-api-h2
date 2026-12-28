@@ -1,15 +1,17 @@
 package cat.itacademy.s04.s02.n03.order.service;
 
+import cat.itacademy.s04.s02.n01.fruit.exceptions.FruitNotFoundException;
 import cat.itacademy.s04.s02.n01.fruit.model.Fruit;
 import cat.itacademy.s04.s02.n01.fruit.repository.FruitRepository;
 import cat.itacademy.s04.s02.n02.provider.model.Provider;
-import cat.itacademy.s04.s02.n03.order.model.FruitOrder;
+import cat.itacademy.s04.s02.n03.order.exceptions.DateNotValid;
 import cat.itacademy.s04.s02.n03.order.model.Order;
 import cat.itacademy.s04.s02.n03.order.model.dto.FruitOrderRequest;
 import cat.itacademy.s04.s02.n03.order.model.dto.OrderMapper;
 import cat.itacademy.s04.s02.n03.order.model.dto.OrderRequest;
 import cat.itacademy.s04.s02.n03.order.model.dto.OrderResponse;
 import cat.itacademy.s04.s02.n03.order.repository.OrderRepository;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -19,13 +21,12 @@ import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.time.LocalDate;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 class OrderServiceTest {
@@ -65,5 +66,21 @@ class OrderServiceTest {
         OrderResponse result = orderService.save(orderRequest);
 
         assertEquals(result.clientName(),orderRequest.clientName());
+    }
+
+    @Test
+    void shouldLaunchExceptionWhenFruitNotFound() {
+        when(fruitRepository.findById(1L)).thenReturn(Optional.empty());
+
+        assertThrows(FruitNotFoundException.class, () ->  orderService.save(orderRequest));
+    }
+
+    @Test
+    void shouldLaunchExceptionWhenDateNotValid() {
+        OrderRequest wrongOrder = new OrderRequest("Angelo", LocalDate.now(), fruitOrdersRequest);
+
+        assertThrows(DateNotValid.class, () -> orderService.save(wrongOrder));
+
+        verify(orderRepository, never()).save(any());
     }
 }

@@ -3,7 +3,9 @@ package cat.itacademy.s04.s02.n03.order.model.dto;
 import cat.itacademy.s04.s02.n01.fruit.model.Fruit;
 import cat.itacademy.s04.s02.n03.order.model.FruitOrder;
 import cat.itacademy.s04.s02.n03.order.model.Order;
+import org.springframework.stereotype.Service;
 
+@Service
 public class OrderMapper {
 
     public OrderResponse toResponse(Order order) {
